@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ചായക്കട (Chayakada) - Tea Stall Game & Ambient Mixer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Malayalam & Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        malayalam: ['"Noto Sans Malayalam"', '"Manjari"', 'sans-serif'],
+                        chalk: ['"Manjari"', '"Noto Sans Malayalam"', 'cursive'],
+                        sans: ['"Poppins"', '"Noto Sans Malayalam"', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root {
+            --wood-dark: #120e0b;
+            --wood-card: #1d1612;
+            --amber-glow: #f59e0b;
+            --chalk-green: #123829;
+        }
+
+        body {
+            background-color: #120e0b;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.11) 0%, transparent 58%),
+                radial-gradient(circle at 12% 45%, rgba(18, 56, 41, 0.14) 0%, transparent 50%),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 2px, transparent 2px, transparent 14px);
+            color: #f5efe6;
+            font-family: 'Noto Sans Malayalam', 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Rich Wood & Glass Card */
+        .wood-panel {
+            background: linear-gradient(155deg, rgba(35, 27, 22, 0.95), rgba(20, 15, 12, 0.98));
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        /* Authentic Green Chalkboard */
+        .chalkboard-panel {
+            background-color: #123829;
+            background-image:
+                radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 0),
+                linear-gradient(180deg, rgba(18, 58, 42, 0.96) 0%, rgba(11, 37, 27, 0.99) 100%);
+            background-size: 16px 16px, 100% 100%;
+            border: 6px solid #422916;
+            box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65), 0 12px 26px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].chaya-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].chaya-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].chaya-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Animations */
+        @keyframes steamRise {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            45% { opacity: 0.7; }
+            100% { transform: translateY(-36px) scale(1.45); opacity: 0; }
+        }
+        .steam-line {
+            animation: steamRise 2.3s infinite ease-in-out;
+        }
+        .steam-line:nth-child(2) { animation-delay: 0.7s; }
+        .steam-line:nth-child(3) { animation-delay: 1.4s; }
+
+        @keyframes bulbWarmGlow {
+            0%, 100% { opacity: 0.92; filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.75)); }
+            50% { opacity: 1; filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.95)); }
+        }
+        .warm-bulb {
+            animation: bulbWarmGlow 3.6s infinite ease-in-out;
+        }
+
+        @keyframes meterPour {
+            0% { transform: translateY(-6px) rotate(-18deg); }
+            50% { transform: translateY(-18px) rotate(-32deg); }
+            100% { transform: translateY(-6px) rotate(-18deg); }
+        }
+        .meter-cup-anim {
+            animation: meterPour 0.6s ease-in-out;
+        }
+
+        @keyframes eqWave {
+            0%, 100% { height: 22%; }
+            50% { height: 95%; }
+        }
+        .eq-active {
+            animation: eqWave 0.65s ease-in-out infinite alternate;
+        }
+
+        @keyframes toastFloat {
+            0% { transform: translateY(10px) scale(0.92); opacity: 0; }
+            15% { transform: translateY(0) scale(1); opacity: 1; }
+            85% { transform: translateY(-18px) scale(1); opacity: 1; }
+            100% { transform: translateY(-34px) scale(0.95); opacity: 0; }
+        }
+        .toast-bubble {
+            animation: toastFloat 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes confettiDrop {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(130px) rotate(360deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            animation: confettiDrop 1.3s ease-out forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #120e0b; }
+        ::-webkit-scrollbar-thumb { background: #3f2e22; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-black">
+
+    <!-- =========================================================
+         1. WELCOME & CUSTOMIZATION MODAL (Clean Single-Set Boxes)
+         ========================================================= -->
+    <div id="orderModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="wood-panel max-w-2xl w-full rounded-2xl p-5 sm:p-6 border border-amber-500/35 shadow-2xl my-auto space-y-4">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-stone-800 pb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center shadow-lg border border-amber-300/40 shrink-0">
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z" fill="rgba(255,255,255,0.18)"/>
+                            <path d="M5 8h14" stroke-linecap="round"/>
+                            <path d="M9 4c0-1 1-1.5 1-2.5M12 4c0-1 1-1.5 1-2.5M15 4c0-1 1-1.5 1-2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-widest text-amber-400 font-bold block">★ നാടൻ ചായക്കട • CUSTOM ORDER ★</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-amber-100 font-malayalam">ചായക്കടയിലേക്ക് സ്വാഗതം!</h2>
+                        <p class="text-xs text-stone-400 font-malayalam">നിങ്ങളുടെ പേരും ഇഷ്ടമുള്ള ചായയും കടിയും തിരഞ്ഞെടുക്കൂ</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Body -->
+            <div class="space-y-4">
+                <!-- Customer Name Input -->
+                <div>
+                    <label for="inputCustomerName" class="block text-xs font-bold text-amber-300 mb-1.5 font-malayalam">
+                        നിങ്ങളുടെ പേര് നൽകുക (Customer Name)
+                    </label>
+                    <input
+                        type="text"
+                        id="inputCustomerName"
+                        maxlength="24"
+                        placeholder="കൈലാസ്"
+                        class="w-full px-4 py-2.5 rounded-xl bg-[#140f0c] border border-amber-500/35 focus:border-amber-400 focus:ring-2 focus:ring-amber-500/20 text-amber-100 placeholder-stone-500 text-sm outline-none transition font-malayalam"
+                    />
+                </div>
+
+                <!-- Two Selection Boxes Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    
+                    <!-- BOX 1: ചായയും മധുരവും തിരഞ്ഞെടുക്കുക -->
+                    <div class="bg-[#15100d] border border-amber-500/25 rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between border-b border-stone-800 pb-1.5">
+                            <span class="text-xs font-bold text-amber-300 font-malayalam">☕ ബോക്സ് 1: ചായയും മധുരവും തിരഞ്ഞെടുക്കുക</span>
+                        </div>
+
+                        <!-- Tea Types (Single Clean Set) -->
+                        <div>
+                            <span class="text-[11px] text-stone-400 block mb-1.5 font-malayalam">ചായ (Tea Base):</span>
+                            <div class="grid grid-cols-2 gap-2" id="modalTeaGroup">
+                                <button type="button" data-tea="kattan" class="modal-tea-card p-2.5 rounded-xl bg-[#221a15] border border-stone-700 text-left transition flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-amber-100 font-malayalam">കട്ടൻ ചായ</div>
+                                        <div class="text-[10px] text-stone-400">Kattan Chaya</div>
+                                    </div>
+                                    <span class="check-badge hidden w-5 h-5 rounded-full bg-amber-400 text-black text-xs font-extrabold flex items-center justify-center">✓</span>
+                                </button>
+
+                                <button type="button" data-tea="milk" class="modal-tea-card p-2.5 rounded-xl bg-[#221a15] border border-stone-700 text-left transition flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-amber-100 font-malayalam">പാൽ ചായ</div>
+                                        <div class="text-[10px] text-stone-400">Paal Chaya</div>
+                                    </div>
+                                    <span class="check-badge hidden w-5 h-5 rounded-full bg-amber-400 text-black text-xs font-extrabold flex items-center justify-center">✓</span>
+                                </button>
+
+                                <button type="button" data-tea="sulaimani" class="modal-tea-card p-2.5 rounded-xl bg-[#221a15] border border-stone-700 text-left transition flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-amber-100 font-malayalam">സുലൈമാനി</div>
+                                        <div class="text-[10px] text-stone-400">Sulaimani</div>
+                                    </div>
+                                    <span class="check-badge hidden w-5 h-5 rounded-full bg-amber-400 text-black text-xs font-extrabold flex items-center justify-center">✓</span>
+                                </button>
+
+                                <button type="button" data-tea="ginger" class="modal-tea-card p-2.5 rounded-xl bg-[#221a15] border border-stone-700 text-left transition flex items-center justify-between">
+                                    <div>
+                                        <div class="text-xs font-bold text-amber-100 font-malayalam">ഇഞ്ചി ചായ</div>
+                                        <div class="text-[10px] text-stone-400">Inji Chaya</div>
+                                    </div>
+                                    <span class="check-badge hidden w-5 h-5 rounded-full bg-amber-400 text-black text-xs font-extrabold flex items-center justify-center">✓</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Sugar Levels (Single Clean Set) -->
+                        <div>
+                            <span class="text-[11px] text-stone-400 block mb-1.5 font-malayalam">മധുരം (Sugar Level):</span>
+                            <div class="grid grid-cols-3 gap-1.5" id="modalSugarGroup">
+                                <button type="button" data-sugar="normal" class="modal-sugar-card py-2 px-1.5 rounded-lg bg-[#221a15] border border-stone-700 text-[11px] font-semibold text-stone-200 text-center transition">
+                                    മധുരമുള്ളത്
+                                </button>
+                                <button type="button" data-sugar="none" class="modal-sugar-card py-2 px-1.5 rounded-lg bg-[#221a15] border border-stone-700 text-[11px] font-semibold text-stone-200 text-center transition">
+                                    മധുരമില്ലാത്തത്
+                                </button>
+                                <button type="button" data-sugar="extra" class="modal-sugar-card py-2 px-1.5 rounded-lg bg-[#221a15] border border-stone-700 text-[11px] font-semibold text-stone-200 text-center transition">
+                                    നല്ല മധുരം
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOX 2: കടി തിരഞ്ഞെടുക്കുക -->
+                    <div class="bg-[#15100d] border border-emerald-500/25 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
+                        <div class="flex items-center justify-between border-b border-stone-800 pb-1.5">
+                            <span class="text-xs font-bold text-emerald-300 font-malayalam">🍌 ബോക്സ് 2: കടി തിരഞ്ഞെടുക്കുക</span>
+                        </div>
+
+                        <!-- Snacks (Single Clean Set) -->
+                        <div class="grid grid-cols-2 gap-2 my-auto" id="modalSnackGroup">
+                            <button type="button" data-snack="pazhampori" class="modal-snack-card p-2.5 rounded-xl bg-[#221a15] border border-stone-700 flex items-center justify-between text-left transition">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">🍌</span>
+                                    <div>
+                                        <div class="text-xs font-bold text-stone-100 font-malayalam">പഴംപൊരി</div>
+                                        <div class="text-[10px] text-stone-400">Pazham Pori</div>
+                                    </div>
+                                </div>
+                                <span class="check-badge hidden w-5 h-5 rounded-full bg-emerald-400 text-black text-xs font-extrabold flex items-center justify-center">✓</span>
+                            </button>
+
+                            <button type="button" data-snack="uzhunnuvada" class="modal-snack-card p-2.5 rounded-xl bg-[#221a15] border border-stone-700 flex items-center justify-between text-left transition">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">🍩</span>
+                                    <div>
+                                        <div class="text-xs font-bold text-stone-100 font-malayalam">ഉഴുന്നുവട</div>
+                                        <div class="text-[10px] text-stone-400">Uzhunnu Vada</div>
+                                    </div>
+                                </div>
+                                <span class="check-badge hidden w-5 h-5 rounded-full bg-emerald-400 text-black text-xs font-extrabold flex items-center justify-center">✓</span>
+                            </button>
+
+                            <button type="button" data-snack="parippuvada" class="modal-snack-card p-2.5 rounded-xl bg-[#221a15] border border-stone-700 flex items-center justify-between text-left transition">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">🍘</span>
+                                    <div>
+                                        <div class="text-xs font-bold text-stone-100 font-malayalam">പരിപ്പുവട</div>
+                                        <div class="text-[10px] text-stone-400">Parippu Vada</div>
+                                    </div>
+                                </div>
+                                <span class="check-badge hidden w-5 h-5 rounded-full bg-emerald-400 text-black text-xs font-extrabold flex items-center justify-center">✓</span>
+                            </button>
+
+                            <button type="button" data-snack="none" class="modal-snack-card p-2.5 rounded-xl bg-[#221a15] border border-stone-700 flex items-center justify-between text-left transition">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">🚫</span>
+                                    <div>
+                                        <div class="text-xs font-bold text-stone-100 font-malayalam">കടി വേണ്ട</div>
+                                        <div class="text-[10px] text-stone-400">No Snack</div>
+                                    </div>
+                                </div>
+                                <span class="check-badge hidden w-5 h-5 rounded-full bg-emerald-400 text-black text-xs font-extrabold flex items-center justify-center">✓</span>
+                            </button>
+                        </div>
+
+                        <div class="text-[11px] text-stone-400 bg-black/35 px-3 py-1.5 rounded-lg text-center font-malayalam border border-stone-800/80">
+                            തിരഞ്ഞെടുത്ത ഓർഡർ കൗണ്ടറിൽ തയ്യാറാക്കി നൽകാം!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Summary Bar -->
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-2.5 text-center">
+                    <span class="text-xs text-stone-400 font-malayalam">തിരഞ്ഞെടുത്ത ഓർഡർ: </span>
+                    <span id="modalLiveSummary" class="text-xs sm:text-sm font-bold text-amber-200 font-malayalam">
+                        മധുരമുള്ള കട്ടൻ ചായ + പഴംപൊരി
+                    </span>
+                </div>
+
+                <!-- Primary Start CTA Button -->
+                <div class="pt-1">
+                    <button
+                        type="button"
+                        id="btnStartMakingChaya"
+                        class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-black font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition transform active:scale-98 flex items-center justify-center gap-2 font-malayalam cursor-pointer">
+                        <span>☕</span>
+                        <span>ചായ ഉണ്ടാക്കാൻ തുടങ്ങാം (Start Making Chaya)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         2. TOP HEADER BAR
+         ========================================================= -->
+    <header class="sticky top-0 z-40 bg-[#120e0b]/95 backdrop-blur-md border-b border-amber-500/20 px-4 sm:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center shadow-lg shadow-amber-500/25 border border-amber-300/30">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 8h12l-1.2 11a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8z" fill="rgba(255,255,255,0.18)"/>
+                        <path d="M5 8h14" stroke-linecap="round"/>
+                        <path d="M9 4c0-1 1-1.5 1-2.5M12 4c0-1 1-1.5 1-2.5M15 4c0-1 1-1.5 1-2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold text-amber-400 font-malayalam">ചായക്കട - Chayakada</h1>
+                        <span class="hidden md:inline-block text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">TEA STALL & AMBIENT MIXER</span>
+                    </div>
+                    <p class="text-[11px] text-stone-400 hidden sm:block font-malayalam">നാടൻ ചായയും കടികളും പിന്നെ മഴയുടെ സംഗീതവും</p>
+                </div>
+            </div>
+
+            <!-- Controls & Stats -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- User Badge (Click to edit order) -->
+                <button type="button" id="headerEditOrderBtn" class="flex items-center gap-1.5 bg-[#1e1713] hover:bg-[#2b211b] border border-amber-500/35 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-amber-200 transition active:scale-95 cursor-pointer" title="ഓർഡർ മാറ്റുക">
+                    <span>👤</span>
+                    <span id="headerUserName" class="max-w-[95px] sm:max-w-[140px] truncate font-malayalam">അതിഥി</span>
+                    <span class="text-xs">✏️</span>
+                </button>
+
+                <!-- Earnings Counter -->
+                <div class="flex items-center gap-1.5 bg-[#1e1713] border border-amber-500/30 px-3 py-1.5 rounded-full shadow-inner">
+                    <span class="text-sm">🪙</span>
+                    <span id="earningsDisplay" class="text-xs sm:text-sm font-bold text-amber-300 font-malayalam">വരുമാനം: ₹0</span>
+                </div>
+
+                <!-- Master Mute/Unmute Toggle -->
+                <button type="button" id="masterAudioToggleBtn" class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition active:scale-95 cursor-pointer">
+                    <span id="masterAudioIcon">🔊</span>
+                    <span id="masterAudioLabel" class="hidden sm:inline font-malayalam">ശബ്ദം ഓൺ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         3. MAIN 3-COLUMN WORKSPACE + AMBIENT MIXER
+         ========================================================= -->
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-7 flex-grow">
+
+        <!-- 3-Column Tea Stall Layout -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+            <!-- LEFT COLUMN: Customer Card -->
+            <div class="lg:col-span-3 wood-panel rounded-2xl p-4 flex flex-col justify-between relative">
+                <div class="flex items-center justify-between border-b border-stone-800 pb-2.5">
+                    <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold flex items-center gap-1.5 font-malayalam">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        ഇപ്പോഴത്തെ കസ്റ്റമർ
+                    </span>
+                    <span id="servedBadge" class="text-[11px] bg-stone-800 text-amber-300 px-2 py-0.5 rounded-md font-mono">ഓർഡർ #01</span>
+                </div>
+
+                <!-- Avatar & Name Box -->
+                <div class="my-3 rounded-xl bg-gradient-to-b from-[#2b211a] to-[#17110d] border border-amber-500/25 p-3.5 text-center shadow-inner">
+                    <!-- Mood / Patience Bar -->
+                    <div class="flex items-center justify-between text-[10px] text-stone-400 mb-1">
+                        <span class="font-malayalam">സന്തോഷം (Mood)</span>
+                        <span id="moodEmoji">😊</span>
+                    </div>
+                    <div class="w-full bg-stone-900 h-1.5 rounded-full overflow-hidden mb-3">
+                        <div id="moodProgressBar" class="bg-gradient-to-r from-emerald-400 to-amber-400 h-full w-full transition-all duration-300"></div>
+                    </div>
+
+                    <!-- Custom SVG Avatar -->
+                    <div id="customerAvatarContainer" class="w-20 h-20 mx-auto rounded-full border-2 border-amber-500/50 shadow-lg mb-2.5 overflow-hidden bg-amber-950">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <h2 id="cardCustomerName" class="text-base font-extrabold text-amber-200 font-malayalam">അതിഥി</h2>
+                    <p class="text-[11px] text-stone-400 mt-0.5 font-malayalam">ചായക്കടയിലെ പ്രിയപ്പെട്ട അതിഥി</p>
+                </div>
+
+                <!-- Malayalam Order Speech Bubble -->
+                <div class="bg-[#271e18] border-l-4 border-amber-500 rounded-r-xl p-3 mb-3 shadow">
+                    <p id="customerSpeechText" class="text-xs sm:text-sm text-amber-100 leading-relaxed font-malayalam">
+                        "ചേട്ടാ, നല്ല കടുപ്പത്തിൽ ഒരു കട്ടൻ ചായയും പഴംപൊരിയും പോരട്ടെ!"
+                    </p>
+                </div>
+
+                <!-- Order Summary & Edit Button -->
+                <div class="bg-black/35 rounded-xl p-3 border border-stone-800 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-stone-400 font-malayalam">ഓർഡർ വിവരങ്ങൾ:</span>
+                        <button type="button" id="cardEditOrderBtn" class="text-xs font-bold text-amber-400 hover:text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1 rounded-lg border border-amber-500/30 transition active:scale-95 font-malayalam cursor-pointer">
+                            ഓർഡർ മാറ്റുക ✏️
+                        </button>
+                    </div>
+                    <div class="space-y-1.5 text-xs font-malayalam">
+                        <div class="flex justify-between bg-[#211914] px-2.5 py-1.5 rounded-lg">
+                            <span class="text-stone-400">ചായ:</span>
+                            <span id="reqTeaLabel" class="font-bold text-amber-300">കട്ടൻ ചായ</span>
+                        </div>
+                        <div class="flex justify-between bg-[#211914] px-2.5 py-1.5 rounded-lg">
+                            <span class="text-stone-400">മധുരം:</span>
+                            <span id="reqSugarLabel" class="font-bold text-amber-200">മധുരമുള്ളത്</span>
+                        </div>
+                        <div class="flex justify-between bg-[#211914] px-2.5 py-1.5 rounded-lg">
+                            <span class="text-stone-400">കടി:</span>
+                            <span id="reqSnackLabel" class="font-bold text-emerald-300">പഴംപൊരി</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CENTER COLUMN: Interactive Tea Stall Counter ('ചായക്കട കൗണ്ടർ') -->
+            <div class="lg:col-span-6 wood-panel rounded-2xl overflow-hidden flex flex-col justify-between relative">
+                
+                <!-- Visual Stall Header & Live Counter Scene -->
+                <div id="counterVisualStage" class="relative h-56 sm:h-64 bg-gradient-to-b from-[#2f1d12] via-[#21140d] to-[#160e09] border-b border-amber-500/25 overflow-hidden select-none">
+                    
+                    <!-- Confetti & Toast Celebration Layer -->
+                    <div id="celebrationLayer" class="absolute inset-0 pointer-events-none z-30 flex items-center justify-center"></div>
+
+                    <!-- Counter Title Signboard & Hanging Bulb -->
+                    <div class="absolute top-2.5 left-1/2 -translate-x-1/2 flex flex-col items-center z-10">
+                        <div class="bg-[#3d2312] border-2 border-amber-500/50 px-4 py-1 rounded-lg shadow-lg">
+                            <span class="text-xs sm:text-sm font-extrabold text-amber-300 font-malayalam tracking-wide">★ ചായക്കട കൗണ്ടർ ★</span>
+                        </div>
+                        <div class="w-0.5 h-3 bg-stone-600"></div>
+                        <div class="w-4 h-4 rounded-full bg-amber-300 warm-bulb"></div>
+                    </div>
+
+                    <!-- Hanging Nendran Bananas SVG (Right) -->
+                    <div class="absolute top-3 right-4 hidden sm:flex flex-col items-center opacity-90">
+                        <div class="w-1 h-3 bg-stone-600"></div>
+                        <svg class="w-16 h-16 drop-shadow" viewBox="0 0 80 80">
+                            <path d="M35 8 L45 8 L42 22 L38 22 Z" fill="#4d7c0f"/>
+                            <path d="M38 20 Q20 35 24 56 Q28 42 40 26 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                            <path d="M40 20 Q28 40 33 62 Q37 45 42 26 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+                            <path d="M42 20 Q42 42 44 64 Q47 45 44 26 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+                            <path d="M43 20 Q56 38 54 58 Q48 42 44 26 Z" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+
+                    <!-- Brass Samovar SVG (Left) -->
+                    <div class="absolute bottom-3 left-4 sm:left-8 flex flex-col items-center">
+                        <div class="w-12 sm:w-14 h-16 sm:h-20 rounded-t-2xl rounded-b-lg bg-gradient-to-r from-amber-700 via-yellow-500 to-amber-800 border border-amber-300/40 shadow-xl relative flex items-center justify-center">
+                            <div class="w-6 h-6 rounded-full border border-amber-950/40 bg-amber-300/20"></div>
+                            <div class="absolute -right-2.5 bottom-4 w-3 h-2 bg-amber-300 rounded-r"></div>
+                        </div>
+                        <span class="text-[9px] text-amber-200/80 mt-1 bg-black/60 px-1.5 rounded font-malayalam">സമോവർ</span>
+                    </div>
+
+                    <!-- LIVE TEA GLASS & BANANA LEAF PLATE PREVIEW -->
+                    <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-end gap-5 z-10">
+                        
+                        <!-- Meter Chai Second Steel Tumbler (Appears during frothing animation) -->
+                        <div id="meterSteelCup" class="hidden absolute -top-14 -left-8 flex-col items-center z-20 pointer-events-none">
+                            <div class="w-9 h-11 rounded-b-lg bg-gradient-to-r from-slate-300 via-white to-slate-400 border border-slate-500 shadow-lg"></div>
+                            <div class="w-1.5 h-12 bg-amber-300/90 rounded-full -mt-1"></div>
+                        </div>
+
+                        <!-- Kerala Ribbed Glass Tumbler -->
+                        <div class="flex flex-col items-center">
+                            <!-- Rising Steam -->
+                            <div id="visualSteam" class="flex gap-1.5 mb-1 opacity-0 transition-opacity duration-300">
+                                <span class="w-1.5 h-5 bg-white/50 rounded-full blur-[2px] steam-line"></span>
+                                <span class="w-1.5 h-6 bg-white/60 rounded-full blur-[2px] steam-line"></span>
+                                <span class="w-1.5 h-5 bg-white/50 rounded-full blur-[2px] steam-line"></span>
+                            </div>
+
+                            <!-- Glass Body -->
+                            <div class="w-16 h-20 sm:w-20 sm:h-24 relative">
+                                <div class="w-full h-full rounded-b-xl border-2 border-white/45 bg-white/10 backdrop-blur-[1px] overflow-hidden relative shadow-2xl flex flex-col justify-end" style="clip-path: polygon(4% 0%, 96% 0%, 88% 100%, 12% 100%);">
+                                    <!-- Froth/Foam Layer -->
+                                    <div id="visualFroth" class="w-full h-0 bg-[#fdf3e7] transition-all duration-300"></div>
+                                    <!-- Tea Liquid -->
+                                    <div id="visualTeaLiquid" class="w-full h-0 bg-[#3b1206] transition-all duration-500 relative">
+                                        <div id="visualSpiceBits" class="hidden absolute top-1.5 inset-x-2 flex justify-around">
+                                            <span class="w-1.5 h-1.5 bg-lime-300 rounded-full"></span>
+                                            <span class="w-1.5 h-1.5 bg-yellow-200 rounded-full"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Ribbed Glass Lines -->
+                                <div class="absolute inset-0 pointer-events-none flex justify-evenly opacity-25">
+                                    <div class="w-px h-full bg-white"></div>
+                                    <div class="w-px h-full bg-white"></div>
+                                    <div class="w-px h-full bg-white"></div>
+                                </div>
+                            </div>
+                            <span id="visualGlassCaption" class="text-[10px] font-semibold text-amber-200 bg-black/70 px-2.5 py-0.5 rounded-full mt-1 border border-amber-500/25 font-malayalam">ഗ്ലാസ് കാലിയാണ്</span>
+                        </div>
+
+                        <!-- Banana Leaf / Plate with Snack -->
+                        <div class="flex flex-col items-center">
+                            <div id="visualSnackPlate" class="min-w-[82px] h-11 px-3 rounded-2xl bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 border-b-4 border-emerald-950 shadow-lg flex items-center justify-center gap-1 text-2xl relative overflow-hidden">
+                                <span class="text-[10px] text-emerald-200/80 font-malayalam">വാഴയില</span>
+                            </div>
+                            <span id="visualSnackCaption" class="text-[10px] text-stone-300 bg-black/70 px-2.5 py-0.5 rounded-full mt-1 font-malayalam">കടിയില്ല</span>
+                        </div>
+                    </div>
+
+                    <!-- Wooden Counter Edge -->
+                    <div class="absolute bottom-0 inset-x-0 h-3 bg-gradient-to-r from-[#4b2e1b] via-[#694127] to-[#4b2e1b] border-t border-amber-400/25"></div>
+                </div>
+
+                <!-- INTERACTIVE CONTROLS & DYNAMIC STEP-BY-STEP GUIDE -->
+                <div class="p-4 space-y-3.5 bg-[#18120e]">
+
+                    <!-- Dynamic Step-by-Step Guide ('ഉണ്ടാക്കുന്ന രീതി') -->
+                    <div class="bg-[#231a14] border border-amber-500/35 rounded-xl p-3 space-y-1.5 shadow-inner">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5 font-malayalam">
+                                <span>📋</span> ഉണ്ടാക്കുന്ന രീതി (Step-by-Step Guide)
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" id="btnReplayShopkeeperVoice" class="text-[10px] px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer font-malayalam" title="കടക്കാരന്റെ ഓർഡർ വിളി കേൾക്കുക">
+                                    <span id="shopkeeperVoiceIcon">🗣️</span>
+                                    <span id="shopkeeperVoiceLabel">ഓർഡർ കേൾക്കുക</span>
+                                </button>
+                                <span id="guideCompletionPill" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/30 font-malayalam">
+                                    0 / 3 പൂർത്തിയായി
+                                </span>
+                            </div>
+                        </div>
+                        <ul id="dynamicGuideSteps" class="space-y-1 text-xs font-malayalam">
+                            <!-- Dynamically populated with live green highlights -->
+                        </ul>
+                    </div>
+
+                    <!-- 1. Tea Base Buttons -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-xs font-bold text-amber-300 font-malayalam">1. ചായ തിരഞ്ഞെടുക്കുക (Tea Base)</label>
+                            <span id="selectedTeaStatus" class="text-[11px] text-stone-400 font-malayalam">തിരഞ്ഞെടുത്തിട്ടില്ല</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="counterTeaButtons">
+                            <button type="button" data-tea="kattan" class="counter-tea-btn p-2 rounded-xl bg-[#241c17] hover:bg-[#30251e] border border-stone-700 text-left transition active:scale-95 cursor-pointer">
+                                <div class="text-xs font-bold text-amber-100 font-malayalam">കട്ടൻ ചായ</div>
+                                <div class="text-[10px] text-stone-400">Kattan</div>
+                            </button>
+                            <button type="button" data-tea="milk" class="counter-tea-btn p-2 rounded-xl bg-[#241c17] hover:bg-[#30251e] border border-stone-700 text-left transition active:scale-95 cursor-pointer">
+                                <div class="text-xs font-bold text-amber-100 font-malayalam">പാൽ ചായ</div>
+                                <div class="text-[10px] text-stone-400">Milk Tea</div>
+                            </button>
+                            <button type="button" data-tea="sulaimani" class="counter-tea-btn p-2 rounded-xl bg-[#241c17] hover:bg-[#30251e] border border-stone-700 text-left transition active:scale-95 cursor-pointer">
+                                <div class="text-xs font-bold text-amber-100 font-malayalam">സുലൈമാനി</div>
+                                <div class="text-[10px] text-stone-400">Sulaimani</div>
+                            </button>
+                            <button type="button" data-tea="ginger" class="counter-tea-btn p-2 rounded-xl bg-[#241c17] hover:bg-[#30251e] border border-stone-700 text-left transition active:scale-95 cursor-pointer">
+                                <div class="text-xs font-bold text-amber-100 font-malayalam">ഇഞ്ചി ചായ</div>
+                                <div class="text-[10px] text-stone-400">Ginger Tea</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. Sugar & Meter Chai Frothing -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Sugar Buttons -->
+                        <div class="bg-[#211914] p-2.5 rounded-xl border border-stone-800">
+                            <label class="text-xs font-bold text-amber-300 block mb-1.5 font-malayalam">2. മധുരം (Sweetness)</label>
+                            <div class="grid grid-cols-3 gap-1.5" id="counterSugarButtons">
+                                <button type="button" data-sugar="none" class="counter-sugar-btn py-1.5 px-1 rounded-lg bg-[#16110e] border border-stone-700 text-[10px] font-semibold text-stone-300 transition cursor-pointer font-malayalam">
+                                    മധുരമില്ലാത്തത്
+                                </button>
+                                <button type="button" data-sugar="normal" class="counter-sugar-btn py-1.5 px-1 rounded-lg bg-[#16110e] border border-stone-700 text-[10px] font-semibold text-stone-300 transition cursor-pointer font-malayalam">
+                                    മധുരമുള്ളത്
+                                </button>
+                                <button type="button" data-sugar="extra" class="counter-sugar-btn py-1.5 px-1 rounded-lg bg-[#16110e] border border-stone-700 text-[10px] font-semibold text-stone-300 transition cursor-pointer font-malayalam">
+                                    നല്ല മധുരം
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Meter Chai Pull Button -->
+                        <div class="bg-[#211914] p-2.5 rounded-xl border border-stone-800 flex flex-col justify-between">
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-xs font-bold text-amber-300 font-malayalam">3. പതപ്പിക്കുക (Froth)</label>
+                                <span id="frothLevelLabel" class="text-[11px] font-mono font-bold text-emerald-400">0%</span>
+                            </div>
+                            <div class="w-full bg-stone-950 h-2 rounded-full overflow-hidden mb-2">
+                                <div id="frothMeterBar" class="bg-gradient-to-r from-amber-600 to-amber-300 h-full w-0 transition-all duration-200"></div>
+                            </div>
+                            <button type="button" id="btnMeterChai" class="w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-amber-600/30 to-orange-600/30 hover:from-amber-600/50 hover:to-orange-600/50 border border-amber-500/45 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer font-malayalam">
+                                <span>🫖</span>
+                                <span>ചായ അടിക്കുക (Meter Chai)</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Snack Buttons -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="text-xs font-bold text-amber-300 font-malayalam">4. കടി തിരഞ്ഞെടുക്കുക (Snacks)</label>
+                            <span class="text-[11px] text-stone-400 font-malayalam">വാഴയിലയിലേക്ക് വിളമ്പുക</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="counterSnackButtons">
+                            <button type="button" data-snack="pazhampori" class="counter-snack-btn p-2 rounded-xl bg-[#241c17] hover:bg-[#30251e] border border-stone-700 flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                                <span class="text-lg">🍌</span>
+                                <div class="text-left">
+                                    <div class="text-xs font-bold text-stone-100 font-malayalam">പഴംപൊരി</div>
+                                    <div class="text-[9px] text-stone-400">Pazham Pori</div>
+                                </div>
+                            </button>
+                            <button type="button" data-snack="uzhunnuvada" class="counter-snack-btn p-2 rounded-xl bg-[#241c17] hover:bg-[#30251e] border border-stone-700 flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                                <span class="text-lg">🍩</span>
+                                <div class="text-left">
+                                    <div class="text-xs font-bold text-stone-100 font-malayalam">ഉഴുന്നുവട</div>
+                                    <div class="text-[9px] text-stone-400">Vada</div>
+                                </div>
+                            </button>
+                            <button type="button" data-snack="parippuvada" class="counter-snack-btn p-2 rounded-xl bg-[#241c17] hover:bg-[#30251e] border border-stone-700 flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                                <span class="text-lg">🍘</span>
+                                <div class="text-left">
+                                    <div class="text-xs font-bold text-stone-100 font-malayalam">പരിപ്പുവട</div>
+                                    <div class="text-[9px] text-stone-400">Parippu</div>
+                                </div>
+                            </button>
+                            <button type="button" data-snack="none" class="counter-snack-btn p-2 rounded-xl bg-[#241c17] hover:bg-[#30251e] border border-stone-700 flex items-center gap-2 transition active:scale-95 cursor-pointer">
+                                <span class="text-lg">🚫</span>
+                                <div class="text-left">
+                                    <div class="text-xs font-bold text-stone-100 font-malayalam">കടി വേണ്ട</div>
+                                    <div class="text-[9px] text-stone-400">No Snack</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Serve & Reset Action Buttons -->
+                    <div class="flex gap-3 pt-1">
+                        <button type="button" id="btnResetCounter" class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 border border-stone-600 text-xs sm:text-sm font-bold transition active:scale-95 cursor-pointer font-malayalam">
+                            🔄 Reset Counter
+                        </button>
+                        <button type="button" id="btnServeOrder" class="flex-1 py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-black font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition transform active:scale-95 cursor-pointer font-malayalam">
+                            <span>☕</span>
+                            <span>ചായ നൽകുക (Serve Order)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: Green Chalkboard Menu ('ഇന്നത്തെ സ്പെഷ്യൽ മെനു') -->
+            <div class="lg:col-span-3 chalkboard-panel rounded-2xl p-5 flex flex-col justify-between text-stone-100">
+                <div>
+                    <div class="text-center border-b border-dashed border-white/25 pb-3 mb-4">
+                        <span class="text-[10px] tracking-[0.22em] text-amber-300/85 uppercase block mb-1">TODAY'S SPECIAL</span>
+                        <h2 class="text-lg sm:text-xl font-bold text-amber-200 font-chalk">ഇന്നത്തെ സ്പെഷ്യൽ മെനു</h2>
+                        <p class="text-[11px] text-emerald-200/70 italic">ചൂടുള്ള ചായയും നാടൻ പലഹാരങ്ങളും</p>
+                    </div>
+
+                    <div class="space-y-2.5 font-chalk text-sm">
+                        <div class="text-xs uppercase tracking-wider text-amber-300 font-bold">ചായകൾ (Teas)</div>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-1">
+                            <span>കട്ടൻ ചായ <small class="text-emerald-200/60">(Kattan)</small></span>
+                            <span class="font-bold text-amber-300">₹10</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-1">
+                            <span>പാൽ ചായ <small class="text-emerald-200/60">(Milk Tea)</small></span>
+                            <span class="font-bold text-amber-300">₹15</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-1">
+                            <span>സുലൈമാനി <small class="text-emerald-200/60">(Sulaimani)</small></span>
+                            <span class="font-bold text-amber-300">₹15</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-1">
+                            <span>ഇഞ്ചി ചായ <small class="text-emerald-200/60">(Ginger Tea)</small></span>
+                            <span class="font-bold text-amber-300">₹15</span>
+                        </div>
+
+                        <div class="text-xs uppercase tracking-wider text-amber-300 font-bold pt-2">കടികൾ (Snacks)</div>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-1">
+                            <span>പഴംപൊരി <small class="text-emerald-200/60">(Pazham Pori)</small></span>
+                            <span class="font-bold text-amber-300">₹12</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-1">
+                            <span>ഉഴുന്നുവട <small class="text-emerald-200/60">(Uzhunnu Vada)</small></span>
+                            <span class="font-bold text-amber-300">₹10</span>
+                        </div>
+                        <div class="flex justify-between items-center border-b border-white/10 pb-1">
+                            <span>പരിപ്പുവട <small class="text-emerald-200/60">(Parippu Vada)</small></span>
+                            <span class="font-bold text-amber-300">₹10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-dashed border-white/25 text-center">
+                    <p class="text-xs text-amber-200 font-chalk">"ചായ അടിച്ച് പതപ്പിച്ചാൽ ₹10 ടിപ്പ് അധികം!"</p>
+                    <p class="text-[10px] text-emerald-200/65 mt-0.5">Froth to 75%+ for Bonus Tip</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             4. BOTTOM SECTION: 8-CARD AMBIENT SOUND MIXER (Pure Web Audio API)
+             ========================================================= -->
+        <section class="wood-panel rounded-2xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-800 pb-3.5">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg">🎧</span>
+                        <h2 class="text-base sm:text-lg font-extrabold text-amber-200 font-malayalam">ചായക്കടയിലെ ശബ്ദങ്ങൾ - Ambient Mixer</h2>
+                    </div>
+                    <p class="text-xs text-stone-400 mt-0.5 font-malayalam">ഓരോ ശബ്ദവും ഓൺ ചെയ്ത് വോളിയം ക്രമീകരിക്കൂ</p>
+                </div>
+
+                <!-- Quick Mood Presets -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-preset="monsoon" class="preset-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#241c17] hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 transition cursor-pointer font-malayalam">
+                        🌧️ മഴക്കാലം
+                    </button>
+                    <button type="button" data-preset="morning" class="preset-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#241c17] hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 transition cursor-pointer font-malayalam">
+                        ☀️ പ്രഭാതം
+            <!-- 8 Ambient Cards Grid (7 Ambient Sounds + Direct Spotify Player Card) -->
+            <div id="ambientCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Cards rendered cleanly via JS -->
+            </div>
+
+            <!-- Dedicated Full-Width Real Spotify Malayalam Songs Player -->
+            <div id="spotifyPlayerSection" class="rounded-2xl bg-gradient-to-br from-[#16120f] to-[#0f2419] border border-[#1DB954]/40 p-4 space-y-3 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-stone-800 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-full bg-[#1DB954] text-black flex items-center justify-center font-extrabold text-sm shadow-md">♫</span>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold text-emerald-300 font-malayalam">Spotify മലയാളം പാട്ടുകൾ (Real Malayalam Songs)</h3>
+                            <p class="text-[11px] text-stone-400 font-malayalam">താഴെയുള്ള പ്ലേലിസ്റ്റുകൾ തിരഞ്ഞെടുക്കുകയോ നിങ്ങളുടെ ഇഷ്ടമുള്ള Spotify പാട്ടിന്റെ ലിങ്ക് പേസ്റ്റ് ചെയ്ത് പ്ലേ ചെയ്യുകയോ ചെയ്യാം</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Malayalam Mood Presets -->
+                    <div class="flex flex-wrap items-center gap-1.5" id="spotifyPresetGroup">
+                        <button type="button" data-spotify-uri="playlist/37i9dQZF1DX44F19576363" class="spotify-preset-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1DB954]/20 hover:bg-[#1DB954]/35 text-[#1ed760] border border-[#1DB954]/45 transition cursor-pointer font-malayalam">
+                            ☕ ചായക്കട ഹിറ്റ്സ്
+                        </button>
+                        <button type="button" data-spotify-uri="playlist/37i9dQZF1DX44dZ4p5900b" class="spotify-preset-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition cursor-pointer font-malayalam">
+                            🌧️ മഴക്കാല മെലഡികൾ
+                        </button>
+                        <button type="button" data-spotify-uri="playlist/37i9dQZF1DWY3PJWG3ogmJ" class="spotify-preset-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition cursor-pointer font-malayalam">
+                            🎬 ക്ലാസിക് ഗാനങ്ങൾ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Spotify URL Input -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input
+                        type="text"
+                        id="spotifyUrlInput"
+                        placeholder="https://open.spotify.com/track/... അല്ലെങ്കിൽ playlist ലിങ്ക് ഇവിടെ പേസ്റ്റ് ചെയ്യുക"
+                        class="flex-1 px-3.5 py-2 rounded-xl bg-[#140f0c] border border-stone-700 focus:border-[#1DB954] text-xs text-stone-100 placeholder-stone-500 outline-none"
+                    />
+                    <button type="button" id="btnLoadSpotifyUrl" class="px-4 py-2 rounded-xl bg-[#1DB954] hover:bg-[#1ed760] text-black font-extrabold text-xs transition active:scale-95 cursor-pointer font-malayalam shrink-0">
+                        ▶ Spotify പ്ലേ ചെയ്യുക
+                    </button>
+                </div>
+
+                <!-- Official Spotify Embed Iframe -->
+                <div class="rounded-xl overflow-hidden bg-black/50 border border-stone-800">
+                    <iframe
+                        id="spotifyIframe"
+                        style="border-radius:12px"
+                        src="https://open.spotify.com/embed/playlist/37i9dQZF1DX44F19576363?utm_source=generator&theme=0"
+                        width="100%"
+                        height="152"
+                        frameBorder="0"
+                        allowfullscreen=""
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-stone-800/80 py-3.5 px-4 text-center text-xs text-stone-500 font-malayalam">
+        ചായക്കട (Chayakada) • നാടൻ ചായയും ആംബിയന്റ് സൗണ്ട് മിക്സറും
+    </footer>
+
+    <!-- =========================================================
+         5. SINGLE SELF-CONTAINED JAVASCRIPT ENGINE
+         ========================================================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ---------------------------------------------------------
+            // A. DATA DICTIONARIES & APPLICATION STATE
+            // ---------------------------------------------------------
+            const TEA_LABELS = {
+                kattan: 'കട്ടൻ ചായ',
+                milk: 'പാൽ ചായ',
+                sulaimani: 'സുലൈമാനി',
+                ginger: 'ഇഞ്ചി ചായ'
+            };
+
+            const SUGAR_LABELS = {
+                normal: 'മധുരമുള്ളത്',
+                none: 'മധുരമില്ലാത്തത്',
+                extra: 'നല്ല മധുരം'
+            };
+
+            const SNACK_LABELS = {
+                pazhampori: 'പഴംപൊരി',
+                uzhunnuvada: 'ഉഴുന്നുവട',
+                parippuvada: 'പരിപ്പുവട',
+                none: 'കടി വേണ്ട'
+            };
+
+            const ITEM_PRICES = {
+                kattan: 10,
+                milk: 15,
+                sulaimani: 15,
+                ginger: 15,
+                pazhampori: 12,
+                uzhunnuvada: 10,
+                parippuvada: 10,
+                none: 0
+            };
+
+            const TEA_COLORS = {
+                kattan: '#3b1206',
+                milk: '#c68346',
+                sulaimani: '#9a3412',
+                ginger: '#d49455'
+            };
+
+            const SNACK_ICONS = {
+                pazhampori: '🍌🍌',
+                uzhunnuvada: '🍩',
+                parippuvada: '🍘',
+                none: ''
+            };
+
+            const state = {
+                customerName: 'കൈലാസ്',
+                orderNumber: 1,
+                earnings: 0,
+                mood: 100,
+                // Target Order
+                targetOrder: {
+                    tea: 'kattan',
+                    sugar: 'normal',
+                    snack: 'pazhampori'
+                },
+                // Modal Temporary Selection
+                modalDraft: {
+                    tea: 'kattan',
+                    sugar: 'normal',
+                    snack: 'pazhampori'
+                },
+                // Counter Preparation State
+                prep: {
+                    tea: null,
+                    sugar: null,
+                    froth: 0,
+                    snack: 'none'
+                }
+            };
+
+            // ---------------------------------------------------------
+            // B. PURE WEB AUDIO API SYNTHESIZER (No External Audio URLs)
+            // ---------------------------------------------------------
+            let audioCtx = null;
+            let masterGain = null;
+            let isMasterMuted = false;
+
+            function ensureAudio() {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    audioCtx = new AudioContextClass();
+                    masterGain = audioCtx.createGain();
+                    masterGain.gain.value = 0.85;
+                    masterGain.connect(audioCtx.destination);
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            }
+
+            function playUiTone(type) {
+                try {
+                    ensureAudio();
+                    if (isMasterMuted) return;
+                    const now = audioCtx.currentTime;
+
+                    if (type === 'tap') {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(540, now);
+                        osc.frequency.exponentialRampToValueAtTime(240, now + 0.07);
+                        gain.gain.setValueAtTime(0.14, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                        osc.connect(gain);
+                        gain.connect(masterGain);
+                        osc.start(now);
+                        osc.stop(now + 0.07);
+                    } else if (type === 'pour') {
+                        const bufSize = audioCtx.sampleRate * 0.4;
+                        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+                        const ch = buf.getChannelData(0);
+                        for (let i = 0; i < bufSize; i++) ch[i] = Math.random() * 2 - 1;
+
+                        const src = audioCtx.createBufferSource();
+                        src.buffer = buf;
+
+                        const filter = audioCtx.createBiquadFilter();
+                        filter.type = 'bandpass';
+                        filter.frequency.setValueAtTime(650, now);
+                        filter.frequency.exponentialRampToValueAtTime(1450, now + 0.35);
+                        filter.Q.value = 3;
+
+                        const gain = audioCtx.createGain();
+                        gain.gain.setValueAtTime(0.01, now);
+                        gain.gain.linearRampToValueAtTime(0.24, now + 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+
+                        src.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(masterGain);
+                        src.start(now);
+                    } else if (type === 'success') {
+                        [587.33, 880, 1174.66].forEach((freq, i) => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                            gain.gain.setValueAtTime(0.2, now + i * 0.08);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+                            osc.connect(gain);
+                            gain.connect(masterGain);
+                            osc.start(now + i * 0.08);
+                            osc.stop(now + i * 0.08 + 0.35);
+                        });
+                    } else if (type === 'warn') {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(165, now);
+                        osc.frequency.linearRampToValueAtTime(115, now + 0.25);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                        osc.connect(gain);
+                        gain.connect(masterGain);
+                        osc.start(now);
+                        osc.stop(now + 0.25);
+                    }
+                } catch (err) {
+                    // Fail silently if browser restricts audio before gesture
+                }
+            }
+
+            // Master Audio Toggle Button
+            const masterAudioToggleBtn = document.getElementById('masterAudioToggleBtn');
+            let currentShopkeeperAudioEl = null;
+
+            masterAudioToggleBtn.addEventListener('click', () => {
+                ensureAudio();
+                isMasterMuted = !isMasterMuted;
+                masterGain.gain.setTargetAtTime(isMasterMuted ? 0 : 0.85, audioCtx.currentTime, 0.05);
+                if (isMasterMuted && currentShopkeeperAudioEl) {
+                    currentShopkeeperAudioEl.pause();
+                }
+                document.getElementById('masterAudioIcon').textContent = isMasterMuted ? '🔇' : '🔊';
+                document.getElementById('masterAudioLabel').textContent = isMasterMuted ? 'ശബ്ദം ഓഫ്' : 'ശബ്ദം ഓൺ';
+            });
+
+            // ---------------------------------------------------------
+            // B2. NATURAL 45-YEAR-OLD MALAYALI SHOPKEEPER VOICE (Gemini TTS)
+            // ---------------------------------------------------------
+            const shopkeeperVoiceCache = new Map();
+
+            function base64ToUint8Array(base64) {
+                const binaryString = atob(base64);
+                const len = binaryString.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                return bytes;
+            }
+
+            function pcm16ToWavBlob(pcmBytes, sampleRate = 24000) {
+                const numChannels = 1;
+                const bitsPerSample = 16;
+                const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+                const blockAlign = (numChannels * bitsPerSample) / 8;
+                const dataSize = pcmBytes.byteLength;
+                const buffer = new ArrayBuffer(44 + dataSize);
+                const view = new DataView(buffer);
+
+                const writeStr = (offset, str) => {
+                    for (let i = 0; i < str.length; i++) {
+                        view.setUint8(offset + i, str.charCodeAt(i));
+                    }
+                };
+
+                writeStr(0, 'RIFF');
+                view.setUint32(4, 36 + dataSize, true);
+                writeStr(8, 'WAVE');
+                writeStr(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, numChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, byteRate, true);
+                view.setUint16(32, blockAlign, true);
+                view.setUint16(34, bitsPerSample, true);
+                writeStr(36, 'data');
+                view.setUint32(40, dataSize, true);
+
+                new Uint8Array(buffer, 44).set(pcmBytes);
+                return new Blob([buffer], { type: 'audio/wav' });
+            }
+
+            function setShopkeeperSpeakingUI(isSpeaking, labelText = 'ഓർഡർ കേൾക്കുക') {
+                const iconEl = document.getElementById('shopkeeperVoiceIcon');
+                const labelEl = document.getElementById('shopkeeperVoiceLabel');
+                if (!iconEl || !labelEl) return;
+                iconEl.textContent = isSpeaking ? '🎙️' : '🗣️';
+                labelEl.textContent = labelText;
+            }
+
+            async function fetchGeminiMalayaliVoice(malayalamDialogue) {
+                if (shopkeeperVoiceCache.has(malayalamDialogue)) {
+                    return shopkeeperVoiceCache.get(malayalamDialogue);
+                }
+
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+                const promptText = `Speak in natural, warm, colloquial Kerala Malayalam like a friendly 45-year-old middle-aged Malayali tea-shop owner (ചായക്കടക്കാരൻ) calling out an order warmly to a regular customer. Use a natural human cadence, slight warmth, and authentic Kerala pronunciation without sounding robotic: "${malayalamDialogue}"`;
+
+                const payload = {
+                    contents: [{
+                        parts: [{ text: promptText }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: "Charon" }
+                            }
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+
+                let delay = 1000;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        const result = await response.json();
+                        const part = result?.candidates?.[0]?.content?.parts?.[0];
+                        const audioData = part?.inlineData?.data;
+                        const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+                        if (audioData) {
+                            const rateMatch = mimeType.match(/rate=(\d+)/);
+                            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                            const pcmBytes = base64ToUint8Array(audioData);
+                            const wavBlob = mimeType.includes('wav')
+                                ? new Blob([pcmBytes], { type: 'audio/wav' })
+                                : pcm16ToWavBlob(pcmBytes, sampleRate);
+                            const audioUrl = URL.createObjectURL(wavBlob);
+                            shopkeeperVoiceCache.set(malayalamDialogue, audioUrl);
+                            return audioUrl;
+                        }
+                    } catch (err) {
+                        if (attempt < 2) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                        }
+                    }
+                }
+                return null;
+            }
+
+            async function speakShopkeeperMalayalam(malayalamDialogue) {
+                if (isMasterMuted) return;
+
+                if (currentShopkeeperAudioEl) {
+                    currentShopkeeperAudioEl.pause();
+                    currentShopkeeperAudioEl = null;
+                }
+
+                setShopkeeperSpeakingUI(true, 'കടക്കാരൻ സംസാരിക്കുന്നു...');
+
+                const audioUrl = await fetchGeminiMalayaliVoice(malayalamDialogue);
+                if (!audioUrl || isMasterMuted) {
+                    setShopkeeperSpeakingUI(false, 'ഓർഡർ കേൾക്കുക');
+                    return;
+                }
+
+                const audio = new Audio(audioUrl);
+                audio.volume = 1.0;
+                currentShopkeeperAudioEl = audio;
+
+                audio.onended = () => {
+                    setShopkeeperSpeakingUI(false, 'ഓർഡർ കേൾക്കുക');
+                    if (currentShopkeeperAudioEl === audio) currentShopkeeperAudioEl = null;
+                };
+                audio.onerror = () => {
+                    setShopkeeperSpeakingUI(false, 'ഓർഡർ കേൾക്കുക');
+                };
+
+                try {
+                    await audio.play();
+                } catch (e) {
+                    setShopkeeperSpeakingUI(false, 'ഓർഡർ കേൾക്കുക');
+                }
+            }
+
+            function getShopkeeperOrderCallout() {
+                const { tea, sugar, snack } = state.targetOrder;
+                const teaSpoken = tea === 'milk' ? 'പാൽചായ' : TEA_LABELS[tea];
+                const sugarSpoken = SUGAR_LABELS[sugar];
+                if (snack === 'none') {
+                    return `ആഹ്, ഒരു നല്ല ${teaSpoken}, ${sugarSpoken}... കടി വേണ്ട അല്ലേ? ഇപ്പോൾ തയ്യാറാക്കാം!`;
+                }
+                return `ഒരു ${teaSpoken}, ${sugarSpoken}, കൂടെ നല്ല ചൂട് ${SNACK_LABELS[snack]}യും... ഇപ്പോൾ എടുക്കാം!`;
+            }
+
+            function getShopkeeperServeCallout(servedName, tea, sugar, snack) {
+                const teaSpoken = tea === 'milk' ? 'പാൽചായ' : TEA_LABELS[tea];
+                const sugarSpoken = SUGAR_LABELS[sugar];
+                if (snack === 'none') {
+                    return `ദാ ${servedName}, നിങ്ങളുടെ ${sugarSpoken} ${teaSpoken} ചൂടോടെ പിടിച്ചോ! കടി വേണ്ടല്ലോ അല്ലേ?`;
+                }
+                return `ദാ ${servedName}, നല്ല ${sugarSpoken} ${teaSpoken}യും ചൂട് ${SNACK_LABELS[snack]}യും റെഡി! കഴിച്ചു നോക്കൂ!`;
+            }
+
+            // ---------------------------------------------------------
+            // C. 7 AMBIENT SOUND CARDS + SPOTIFY CARD
+            // ---------------------------------------------------------
+            const ambientChannels = [
+                { id: 'rain', ml: 'മഴ', en: 'Rain', icon: '🌧️', accent: '#38bdf8', active: false, vol: 60 },
+                { id: 'thunder', ml: 'ഇടി', en: 'Thunder', icon: '⚡', accent: '#818cf8', active: false, vol: 50 },
+                { id: 'birds', ml: 'കിളികൾ', en: 'Birds', icon: '🐦', accent: '#34d399', active: false, vol: 55 },
+                { id: 'stove', ml: 'അടുപ്പ്', en: 'Stove Crackling', icon: '🔥', accent: '#fb923c', active: false, vol: 50 },
+                { id: 'teapour', ml: 'ചായ അടി', en: 'Tea Pouring', icon: '🫖', accent: '#fbbf24', active: false, vol: 55 },
+                { id: 'chatter', ml: 'വർത്തമാനം', en: 'Chatter', icon: '🗣️', accent: '#f43f5e', active: false, vol: 45 },
+                { id: 'wind', ml: 'കാറ്റ്', en: 'Wind', icon: '🍃', accent: '#22d3ee', active: false, vol: 50 }
+            ];
+
+            const runningAudioNodes = {};
+
+            function makeNoiseBuffer(kind) {
+                const len = audioCtx.sampleRate * 2;
+                const buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                let last = 0;
+                for (let i = 0; i < len; i++) {
+                    const white = Math.random() * 2 - 1;
+                    if (kind === 'brown') {
+                        data[i] = (last + 0.02 * white) / 1.02;
+                        last = data[i];
+                        data[i] *= 3.4;
+                    } else if (kind === 'pink') {
+                        data[i] = (last + 0.1 * white) / 1.1;
+                        last = data[i];
+                        data[i] *= 2.0;
+                    } else {
+                        data[i] = white;
+                    }
+                }
+                return buffer;
+            }
+
+            function startAmbientChannel(ch) {
+                ensureAudio();
+                stopAmbientChannel(ch.id);
+
+                const gainNode = audioCtx.createGain();
+                gainNode.gain.value = (ch.vol / 100) * 0.22;
+                gainNode.connect(masterGain);
+
+                if (ch.id === 'rain' || ch.id === 'stove' || ch.id === 'wind' || ch.id === 'chatter') {
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = makeNoiseBuffer(ch.id === 'wind' || ch.id === 'chatter' ? 'brown' : 'pink');
+                    src.loop = true;
+
+                    const filter = audioCtx.createBiquadFilter();
+                    if (ch.id === 'rain') { filter.type = 'lowpass'; filter.frequency.value = 1150; }
+                    if (ch.id === 'stove') { filter.type = 'bandpass'; filter.frequency.value = 1850; filter.Q.value = 1.6; }
+                    if (ch.id === 'wind') { filter.type = 'lowpass'; filter.frequency.value = 340; }
+                    if (ch.id === 'chatter') { filter.type = 'bandpass'; filter.frequency.value = 520; filter.Q.value = 2.1; }
+
+                    src.connect(filter);
+                    filter.connect(gainNode);
+                    src.start();
+                    runningAudioNodes[ch.id] = { src, gainNode };
+                } else {
+                    const triggerEvent = () => {
+                        if (!ch.active || isMasterMuted) return;
+                        const now = audioCtx.currentTime;
+                        if (ch.id === 'birds') {
+                            const osc = audioCtx.createOscillator();
+                            const g = audioCtx.createGain();
+                            osc.type = 'sine';
+                            const base = 1950 + Math.random() * 850;
+                            osc.frequency.setValueAtTime(base, now);
+                            osc.frequency.exponentialRampToValueAtTime(base + 480, now + 0.08);
+                            osc.frequency.exponentialRampToValueAtTime(base - 180, now + 0.16);
+                            g.gain.setValueAtTime(0.001, now);
+                            g.gain.linearRampToValueAtTime(0.35, now + 0.03);
+                            g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                            osc.connect(g);
+                            g.connect(gainNode);
+                            osc.start(now);
+                            osc.stop(now + 0.19);
+                        } else if (ch.id === 'thunder') {
+                            const src = audioCtx.createBufferSource();
+                            src.buffer = makeNoiseBuffer('brown');
+                            const f = audioCtx.createBiquadFilter();
+                            f.type = 'lowpass';
+                            f.frequency.value = 135;
+                            const g = audioCtx.createGain();
+                            g.gain.setValueAtTime(0.001, now);
+                            g.gain.linearRampToValueAtTime(1.4, now + 0.3);
+                            g.gain.exponentialRampToValueAtTime(0.001, now + 2.3);
+                            src.connect(f);
+                            f.connect(g);
+                            g.connect(gainNode);
+                            src.start(now);
+                            src.stop(now + 2.35);
+                        } else if (ch.id === 'teapour') {
+                            const src = audioCtx.createBufferSource();
+                            src.buffer = makeNoiseBuffer('white');
+                            const f = audioCtx.createBiquadFilter();
+                            f.type = 'bandpass';
+                            f.frequency.value = 1250;
+                            const g = audioCtx.createGain();
+                            g.gain.setValueAtTime(0.001, now);
+                            g.gain.linearRampToValueAtTime(0.55, now + 0.14);
+                            g.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+                            src.connect(f);
+                            f.connect(g);
+                            g.connect(gainNode);
+                            src.start(now);
+                            src.stop(now + 0.6);
+                        }
+                    };
+                    triggerEvent();
+                    const delay = ch.id === 'thunder' ? 6000 : ch.id === 'birds' ? 2300 : 3200;
+                    const timer = setInterval(triggerEvent, delay);
+                    runningAudioNodes[ch.id] = { timer, gainNode };
+                }
+            }
+
+            function stopAmbientChannel(id) {
+                const node = runningAudioNodes[id];
+                if (!node) return;
+                if (node.src) {
+                    try { node.src.stop(); } catch (e) {}
+                }
+                if (node.timer) clearInterval(node.timer);
+                delete runningAudioNodes[id];
+            }
+
+            function updateAmbientCardUI(ch) {
+                const card = document.getElementById(`amb-card-${ch.id}`);
+                const toggleBtn = document.getElementById(`amb-toggle-${ch.id}`);
+                const volText = document.getElementById(`amb-vol-${ch.id}`);
+                const eqBars = document.getElementById(`amb-eq-${ch.id}`).children;
+
+                volText.textContent = `${ch.vol}%`;
+                if (ch.active) {
+                    card.style.borderColor = ch.accent;
+                    card.style.boxShadow = `0 0 18px -6px ${ch.accent}77`;
+                    toggleBtn.textContent = '⏸ Pause';
+                    toggleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-black transition cursor-pointer';
+                    Array.from(eqBars).forEach(bar => {
+                        bar.style.backgroundColor = ch.accent;
+                        bar.classList.add('eq-active');
+                    });
+                } else {
+                    card.style.borderColor = '';
+                    card.style.boxShadow = '';
+                    toggleBtn.textContent = '▶ Play';
+                    toggleBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition cursor-pointer';
+                    Array.from(eqBars).forEach(bar => {
+                        bar.style.backgroundColor = '#57534e';
+                        bar.classList.remove('eq-active');
+                    });
+                }
+            }
+
+            function renderAmbientCards() {
+                const container = document.getElementById('ambientCardsContainer');
+
+                const ambientHtml = ambientChannels.map(ch => `
+                    <div id="amb-card-${ch.id}" class="rounded-xl p-3.5 bg-[#19130f] border border-stone-800 transition-all duration-200 flex flex-col justify-between space-y-3">
+                        <div class="flex items-start justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">${ch.icon}</span>
+                                <div>
+                                    <div class="text-sm font-bold text-stone-100 font-malayalam">${ch.ml}</div>
+                                    <div class="text-[10px] uppercase tracking-wider text-stone-400 font-semibold">${ch.en}</div>
+                                </div>
+                            </div>
+                            <button type="button" id="amb-toggle-${ch.id}" data-id="${ch.id}" class="amb-play-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition cursor-pointer">
+                                ▶ Play
+                            </button>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-end gap-0.5 h-4" id="amb-eq-${ch.id}">
+                                    <span class="w-1 bg-stone-600 rounded-full h-1.5"></span>
+                                    <span class="w-1 bg-stone-600 rounded-full h-2.5" style="animation-delay:0.2s"></span>
+                                    <span class="w-1 bg-stone-600 rounded-full h-1.5" style="animation-delay:0.4s"></span>
+                                    <span class="w-1 bg-stone-600 rounded-full h-2" style="animation-delay:0.1s"></span>
+                                </div>
+                                <span id="amb-vol-${ch.id}" class="text-[10px] font-mono text-stone-400">${ch.vol}%</span>
+                            </div>
+                            <input type="range" min="0" max="100" value="${ch.vol}" data-id="${ch.id}" class="amb-vol-slider chaya-slider" />
+                        </div>
+                    </div>
+                `).join('');
+
+                // 8th Card: Direct Spotify Shortcut Card
+                const spotifyCardHtml = `
+                    <div class="rounded-xl p-3.5 bg-gradient-to-br from-[#191410] to-[#10291c] border border-[#1DB954]/40 transition-all duration-200 flex flex-col justify-between space-y-3 shadow-lg">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-9 h-9 rounded-full bg-[#1DB954] text-black flex items-center justify-center font-extrabold text-base shrink-0 shadow">♫</span>
+                                <div>
+                                    <div class="text-sm font-bold text-emerald-200 font-malayalam">Spotify പാട്ടുകൾ</div>
+                                    <div class="text-[10px] uppercase tracking-wider text-emerald-400/80 font-semibold">Real Malayalam Songs</div>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-stone-300 font-malayalam leading-snug">
+                            താഴെയുള്ള Spotify പ്ലെയറിൽ യഥാർത്ഥ മലയാളം പാട്ടുകൾ പ്ലേ ചെയ്യാം.
+                        </p>
+                        <button type="button" id="btnJumpToSpotify" class="w-full py-1.5 px-3 rounded-lg bg-[#1DB954] hover:bg-[#1ed760] text-black font-extrabold text-xs transition active:scale-95 cursor-pointer font-malayalam">
+                            ▶ പാട്ടുകൾ കേൾക്കുക (Spotify)
+                        </button>
+                    </div>
+                `;
+
+                container.innerHTML = ambientHtml + spotifyCardHtml;
+
+                // Attach event listeners cleanly
+                container.querySelectorAll('.amb-play-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-id');
+                        const ch = ambientChannels.find(c => c.id === id);
+                        if (!ch) return;
+                        ch.active = !ch.active;
+                        if (ch.active) startAmbientChannel(ch);
+                        else stopAmbientChannel(ch.id);
+                        updateAmbientCardUI(ch);
+                    });
+                });
+
+                const jumpBtn = document.getElementById('btnJumpToSpotify');
+                if (jumpBtn) {
+                    jumpBtn.addEventListener('click', () => {
+                        playUiTone('tap');
+                        document.getElementById('spotifyPlayerSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
+                }
+
+                container.querySelectorAll('.amb-vol-slider').forEach(slider => {
+                    slider.addEventListener('input', () => {
+                        const id = slider.getAttribute('data-id');
+                        const ch = ambientChannels.find(c => c.id === id);
+                        if (!ch) return;
+                        ch.vol = parseInt(slider.value, 10);
+                        document.getElementById(`amb-vol-${ch.id}`).textContent = `${ch.vol}%`;
+                        if (ch.vol > 0 && !ch.active) {
+                            ch.active = true;
+                            startAmbientChannel(ch);
+                            updateAmbientCardUI(ch);
+                        } else if (ch.vol === 0 && ch.active) {
+                            ch.active = false;
+                            stopAmbientChannel(ch.id);
+                            updateAmbientCardUI(ch);
+                        } else if (runningAudioNodes[ch.id] && runningAudioNodes[ch.id].gainNode) {
+                            runningAudioNodes[ch.id].gainNode.gain.setTargetAtTime((ch.vol / 100) * 0.22, audioCtx.currentTime, 0.08);
+                        }
+                    });
+                });
+            }
+
+            // Preset Buttons
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    playUiTone('tap');
+                    const preset = btn.getAttribute('data-preset');
+                    const map = {
+                        monsoon: { rain: 75, thunder: 45, birds: 0, stove: 55, teapour: 35, chatter: 25, wind: 40 },
+                        morning: { rain: 0, thunder: 0, birds: 70, stove: 50, teapour: 60, chatter: 60, wind: 20 },
+                        evening: { rain: 20, thunder: 0, birds: 25, stove: 45, teapour: 45, chatter: 55, wind: 45 },
+                        off: { rain: 0, thunder: 0, birds: 0, stove: 0, teapour: 0, chatter: 0, wind: 0 }
+                    };
+                    const cfg = map[preset];
+                    ambientChannels.forEach(ch => {
+                        const val = cfg[ch.id];
+                        const slider = document.querySelector(`.amb-vol-slider[data-id="${ch.id}"]`);
+                        if (val > 0) {
+                            ch.vol = val;
+                            ch.active = true;
+                            if (slider) slider.value = val;
+                            startAmbientChannel(ch);
+                        } else {
+                            ch.active = false;
+                            stopAmbientChannel(ch.id);
+                        }
+                        updateAmbientCardUI(ch);
+                    });
+                });
+            });
+
+            // Spotify Preset Buttons & Custom URL Loader
+            document.querySelectorAll('.spotify-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    playUiTone('tap');
+                    const uri = btn.getAttribute('data-spotify-uri');
+                    document.getElementById('spotifyIframe').src = `https://open.spotify.com/embed/${uri}?utm_source=generator&theme=0`;
+
+                    document.querySelectorAll('.spotify-preset-btn').forEach(b => {
+                        const active = b === btn;
+                        b.className = active
+                            ? 'spotify-preset-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#1DB954]/20 hover:bg-[#1DB954]/35 text-[#1ed760] border border-[#1DB954]/45 transition cursor-pointer font-malayalam'
+                            : 'spotify-preset-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition cursor-pointer font-malayalam';
+                    });
+                });
+            });
+
+            const loadSpotifyBtn = document.getElementById('btnLoadSpotifyUrl');
+            if (loadSpotifyBtn) {
+                loadSpotifyBtn.addEventListener('click', () => {
+                    const rawUrl = document.getElementById('spotifyUrlInput').value.trim();
+                    const match = rawUrl.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
+                    if (match) {
+                        const [, kind, spotifyId] = match;
+                        document.getElementById('spotifyIframe').src = `https://open.spotify.com/embed/${kind}/${spotifyId}?utm_source=generator&theme=0`;
+                        showCounterToast('Spotify പാട്ട് ലോഡ് ചെയ്തു! താഴെ Play അമർത്തൂ 🎵', 'text-emerald-300');
+                    } else {
+                        showCounterToast('ശരിയായ Spotify ലിങ്ക് നൽകുക (ഉദാ: open.spotify.com/track/...)', 'text-amber-300');
+                    }
+                });
+            }
+
+            // ---------------------------------------------------------
+            // D. CUSTOMER AVATAR & DYNAMIC STEP-BY-STEP GUIDE
+            // ---------------------------------------------------------
+            function renderCustomerAvatar(seedIndex) {
+                const themes = [
+                    { bg: '#78350f', skin: '#d97706', hair: '#111827', glasses: true },
+                    { bg: '#14532d', skin: '#b45309', hair: '#1f2937', glasses: false },
+                    { bg: '#581c87', skin: '#f59e0b', hair: '#111827', glasses: true },
+                    { bg: '#1e3a8a', skin: '#d97706', hair: '#111827', glasses: false }
+                ];
+                const t = themes[seedIndex % themes.length];
+                document.getElementById('customerAvatarContainer').innerHTML = `
+                    <svg viewBox="0 0 80 80" class="w-full h-full">
+                        <rect width="80" height="80" fill="${t.bg}"/>
+                        <path d="M14 80 C14 58, 66 58, 66 80 Z" fill="#f8fafc"/>
+                        <path d="M32 58 L40 72 L48 58 Z" fill="#cbd5e1"/>
+                        <circle cx="40" cy="36" r="16" fill="${t.skin}"/>
+                        <path d="M24 34 C24 18, 56 18, 56 34 C54 24, 26 24, 24 34 Z" fill="${t.hair}"/>
+                        <circle cx="34" cy="35" r="2" fill="#111827"/>
+                        <circle cx="46" cy="35" r="2" fill="#111827"/>
+                        ${t.glasses ? `
+                            <rect x="29" y="31" width="10" height="8" rx="2" fill="none" stroke="#111827" stroke-width="1.5"/>
+                            <rect x="41" y="31" width="10" height="8" rx="2" fill="none" stroke="#111827" stroke-width="1.5"/>
+                            <line x1="39" y1="35" x2="41" y2="35" stroke="#111827" stroke-width="1.5"/>
+                        ` : ''}
+                        <path d="M33 43 Q40 40 47 43" stroke="#1f2937" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <path d="M36 46 Q40 49 44 46" stroke="#7f1d1d" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                    </svg>
+                `;
+            }
+
+            function updateDynamicGuide() {
+                const target = state.targetOrder;
+                const prep = state.prep;
+
+                const step1Done = prep.tea === target.tea;
+                const step2Done = prep.sugar === target.sugar;
+                const step3Done = prep.snack === target.snack;
+
+                const doneCount = [step1Done, step2Done, step3Done].filter(Boolean).length;
+                document.getElementById('guideCompletionPill').textContent = `${doneCount} / 3 പൂർത്തിയായി`;
+
+                const teaInstructions = {
+                    kattan: 'കടുപ്പമുള്ള <strong>കട്ടൻ ചായ</strong> ഗ്ലാസിലേക്ക് ഒഴിക്കുക.',
+                    milk: 'നല്ല കൊഴുപ്പുള്ള <strong>പാൽ ചായ</strong> തിരഞ്ഞെടുക്കുക.',
+                    sulaimani: 'ഏലക്കായ മണമുള്ള <strong>സുലൈമാനി</strong> ഒഴിക്കുക.',
+                    ginger: 'ചൂടുള്ള <strong>ഇഞ്ചി ചായ</strong> ഗ്ലാസിലേക്ക് പകരുക.'
+                };
+
+                const sugarInstructions = {
+                    normal: 'പാകത്തിന് പഞ്ചസാര ചേർക്കുക (<strong>മധുരമുള്ളത്</strong>).',
+                    none: 'പഞ്ചസാര ഇടരുത് (<strong>മധുരമില്ലാത്തത്</strong>).',
+                    extra: 'കൂടുതൽ പഞ്ചസാര ചേർക്കുക (<strong>നല്ല മധുരം</strong>).'
+                };
+
+                const snackInstructions = target.snack === 'none'
+                    ? 'കടി ഒന്നും വേണ്ട (<strong>കടി വേണ്ട</strong> തിരഞ്ഞെടുക്കുക).'
+                    : `വാഴയിലയിലേക്ക് ചൂട് <strong>${SNACK_LABELS[target.snack]}</strong> എടുത്ത് വെക്കുക.`;
+
+                const stepsHtml = [
+                    { done: step1Done, num: '1', text: teaInstructions[target.tea] },
+                    { done: step2Done, num: '2', text: sugarInstructions[target.sugar] },
+                    { done: step3Done, num: '3', text: `${snackInstructions} (കൂടാതെ <strong>ചായ അടിക്കുക</strong> അമർത്തി പതപ്പിക്കാം!)` }
+                ].map(item => `
+                    <li class="flex items-start gap-2 px-2.5 py-1.5 rounded-lg transition-colors ${
+                        item.done
+                            ? 'bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-semibold'
+                            : 'bg-black/25 border border-stone-800/80 text-stone-300'
+                    }">
+                        <span class="shrink-0">${item.done ? '✅' : `0${item.num}.`}</span>
+                        <span>${item.text}</span>
+                    </li>
+                `).join('');
+
+                document.getElementById('dynamicGuideSteps').innerHTML = stepsHtml;
+            }
+
+            function syncCustomerCardUI() {
+                const name = state.customerName;
+                const { tea, sugar, snack } = state.targetOrder;
+
+                document.getElementById('headerUserName').textContent = name;
+                document.getElementById('cardCustomerName').textContent = name;
+                document.getElementById('servedBadge').textContent = `ഓർഡർ #${String(state.orderNumber).padStart(2, '0')}`;
+
+                document.getElementById('reqTeaLabel').textContent = TEA_LABELS[tea];
+                document.getElementById('reqSugarLabel').textContent = SUGAR_LABELS[sugar];
+                document.getElementById('reqSnackLabel').textContent = SNACK_LABELS[snack];
+
+                const speech = snack === 'none'
+                    ? `"ചേട്ടാ, ഞാൻ ${name}! എനിക്ക് ${SUGAR_LABELS[sugar]} ഒരു ${TEA_LABELS[tea]} മാത്രം മതി!"`
+                    : `"ചേട്ടാ, ഞാൻ ${name}! എനിക്ക് ${SUGAR_LABELS[sugar]} ഒരു ${TEA_LABELS[tea]}യും നല്ല ചൂട് ${SNACK_LABELS[snack]}യും തരൂ!"`;
+                document.getElementById('customerSpeechText').textContent = speech;
+
+                updateDynamicGuide();
+            }
+
+            // ---------------------------------------------------------
+            // E. WELCOME & CUSTOMIZATION MODAL LOGIC
+            // ---------------------------------------------------------
+            const orderModal = document.getElementById('orderModal');
+            const inputCustomerName = document.getElementById('inputCustomerName');
+
+            function refreshModalUI() {
+                const { tea, sugar, snack } = state.modalDraft;
+
+                // Tea Cards
+                document.querySelectorAll('.modal-tea-card').forEach(card => {
+                    const active = card.getAttribute('data-tea') === tea;
+                    card.classList.toggle('border-amber-400', active);
+                    card.classList.toggle('bg-amber-500/20', active);
+                    card.classList.toggle('ring-2', active);
+                    card.classList.toggle('ring-amber-400/50', active);
+                    card.classList.toggle('border-stone-700', !active);
+                    const badge = card.querySelector('.check-badge');
+                    if (badge) badge.classList.toggle('hidden', !active);
+                });
+
+                // Sugar Cards
+                document.querySelectorAll('.modal-sugar-card').forEach(card => {
+                    const active = card.getAttribute('data-sugar') === sugar;
+                    card.classList.toggle('border-amber-400', active);
+                    card.classList.toggle('bg-amber-500/25', active);
+                    card.classList.toggle('text-amber-200', active);
+                    card.classList.toggle('border-stone-700', !active);
+                });
+
+                // Snack Cards
+                document.querySelectorAll('.modal-snack-card').forEach(card => {
+                    const active = card.getAttribute('data-snack') === snack;
+                    card.classList.toggle('border-emerald-400', active);
+                    card.classList.toggle('bg-emerald-500/20', active);
+                    card.classList.toggle('ring-2', active);
+                    card.classList.toggle('ring-emerald-400/50', active);
+                    card.classList.toggle('border-stone-700', !active);
+                    const badge = card.querySelector('.check-badge');
+                    if (badge) badge.classList.toggle('hidden', !active);
+                });
+
+                // Live Summary
+                const summaryEl = document.getElementById('modalLiveSummary');
+                summaryEl.textContent = `${SUGAR_LABELS[sugar]} ${TEA_LABELS[tea]} + ${SNACK_LABELS[snack]}`;
+            }
+
+            // Modal Box 1 Tea Click
+            document.querySelectorAll('.modal-tea-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    playUiTone('tap');
+                    state.modalDraft.tea = card.getAttribute('data-tea');
+                    refreshModalUI();
+                });
+            });
+
+            // Modal Box 1 Sugar Click
+            document.querySelectorAll('.modal-sugar-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    playUiTone('tap');
+                    state.modalDraft.sugar = card.getAttribute('data-sugar');
+                    refreshModalUI();
+                });
+            });
+
+            // Modal Box 2 Snack Click
+            document.querySelectorAll('.modal-snack-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    playUiTone('tap');
+                    state.modalDraft.snack = card.getAttribute('data-snack');
+                    refreshModalUI();
+                });
+            });
+
+            function openCustomizationModal() {
+                playUiTone('tap');
+                inputCustomerName.value = state.customerName;
+                state.modalDraft = { ...state.targetOrder };
+                refreshModalUI();
+                orderModal.classList.remove('hidden');
+            }
+
+            document.getElementById('headerEditOrderBtn').addEventListener('click', openCustomizationModal);
+            document.getElementById('cardEditOrderBtn').addEventListener('click', openCustomizationModal);
+
+            // Start Making Chaya Button
+            document.getElementById('btnStartMakingChaya').addEventListener('click', () => {
+                ensureAudio();
+                playUiTone('success');
+
+                const typedName = inputCustomerName.value.trim();
+                state.customerName = typedName.length > 0 ? typedName : 'അതിഥി';
+                state.targetOrder = { ...state.modalDraft };
+
+                resetTeaCounter(false);
+                renderCustomerAvatar(state.orderNumber);
+                syncCustomerCardUI();
+
+                orderModal.classList.add('hidden');
+
+                const callout = getShopkeeperOrderCallout();
+                showCounterToast(`🗣️ കടക്കാരൻ: "${callout}"`, 'text-amber-300');
+                speakShopkeeperMalayalam(callout);
+            });
+
+            // Replay Shopkeeper Order Voice Button on Counter
+            document.getElementById('btnReplayShopkeeperVoice').addEventListener('click', () => {
+                ensureAudio();
+                const callout = getShopkeeperOrderCallout();
+                showCounterToast(`🗣️ കടക്കാരൻ: "${callout}"`, 'text-emerald-300');
+                speakShopkeeperMalayalam(callout);
+            });
+
+            // ---------------------------------------------------------
+            // F. TEA COUNTER PREPARATION & SERVING LOGIC
+            // ---------------------------------------------------------
+            function updateCounterVisuals() {
+                const liquidEl = document.getElementById('visualTeaLiquid');
+                const frothEl = document.getElementById('visualFroth');
+                const steamEl = document.getElementById('visualSteam');
+                const glassCaption = document.getElementById('visualGlassCaption');
+                const spiceEl = document.getElementById('visualSpiceBits');
+
+                if (!state.prep.tea) {
+                    liquidEl.style.height = '0%';
+                    frothEl.style.height = '0px';
+                    steamEl.classList.add('opacity-0');
+                    spiceEl.classList.add('hidden');
+                    glassCaption.textContent = 'ഗ്ലാസ് കാലിയാണ്';
+                } else {
+                    liquidEl.style.height = '76%';
+                    liquidEl.style.backgroundColor = TEA_COLORS[state.prep.tea];
+                    steamEl.classList.remove('opacity-0');
+                    glassCaption.textContent = TEA_LABELS[state.prep.tea];
+                    spiceEl.classList.toggle('hidden', !(state.prep.tea === 'sulaimani' || state.prep.tea === 'ginger'));
+                    frothEl.style.height = `${Math.round((state.prep.froth / 100) * 14)}px`;
+                }
+
+                // Froth bar
+                document.getElementById('frothLevelLabel').textContent = `${state.prep.froth}%`;
+                document.getElementById('frothMeterBar').style.width = `${state.prep.froth}%`;
+
+                // Snack Plate
+                const plateEl = document.getElementById('visualSnackPlate');
+                const snackCaption = document.getElementById('visualSnackCaption');
+                if (state.prep.snack === 'none') {
+                    plateEl.innerHTML = `<span class="text-[10px] text-emerald-200/80 font-malayalam">വാഴയില</span>`;
+                    snackCaption.textContent = 'കടിയില്ല';
+                } else {
+                    plateEl.innerHTML = `<span>${SNACK_ICONS[state.prep.snack]}</span>`;
+                    snackCaption.textContent = SNACK_LABELS[state.prep.snack];
+                }
+
+                // Highlight Counter Buttons
+                document.querySelectorAll('.counter-tea-btn').forEach(b => {
+                    const active = b.getAttribute('data-tea') === state.prep.tea;
+                    b.classList.toggle('border-amber-400', active);
+                    b.classList.toggle('bg-amber-500/20', active);
+                    b.classList.toggle('border-stone-700', !active);
+                });
+
+                document.querySelectorAll('.counter-sugar-btn').forEach(b => {
+                    const active = b.getAttribute('data-sugar') === state.prep.sugar;
+                    b.classList.toggle('border-amber-400', active);
+                    b.classList.toggle('bg-amber-500/25', active);
+                    b.classList.toggle('text-amber-200', active);
+                    b.classList.toggle('border-stone-700', !active);
+                });
+
+                document.querySelectorAll('.counter-snack-btn').forEach(b => {
+                    const active = b.getAttribute('data-snack') === state.prep.snack;
+                    b.classList.toggle('border-emerald-400', active);
+                    b.classList.toggle('bg-emerald-500/20', active);
+                    b.classList.toggle('border-stone-700', !active);
+                });
+
+                document.getElementById('selectedTeaStatus').textContent = state.prep.tea ? TEA_LABELS[state.prep.tea] : 'തിരഞ്ഞെടുത്തിട്ടില്ല';
+                updateDynamicGuide();
+            }
+
+            function resetTeaCounter(withSound = true) {
+                if (withSound) playUiTone('tap');
+                state.prep = { tea: null, sugar: null, froth: 0, snack: 'none' };
+                updateCounterVisuals();
+            }
+
+            // Counter Tea Selection
+            document.querySelectorAll('.counter-tea-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    playUiTone('pour');
+                    state.prep.tea = btn.getAttribute('data-tea');
+                    updateCounterVisuals();
+                });
+            });
+
+            // Counter Sugar Selection
+            document.querySelectorAll('.counter-sugar-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    playUiTone('tap');
+                    state.prep.sugar = btn.getAttribute('data-sugar');
+                    updateCounterVisuals();
+                });
+            });
+
+            // Counter Snack Selection
+            document.querySelectorAll('.counter-snack-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    playUiTone('tap');
+                    state.prep.snack = btn.getAttribute('data-snack');
+                    updateCounterVisuals();
+                });
+            });
+
+            // Meter Chai Frothing Button
+            document.getElementById('btnMeterChai').addEventListener('click', () => {
+                if (!state.prep.tea) {
+                    playUiTone('warn');
+                    showCounterToast('ആദ്യം ചായ തിരഞ്ഞെടുക്കൂ! ☕', 'text-amber-300');
+                    return;
+                }
+                playUiTone('pour');
+                state.prep.froth = Math.min(100, state.prep.froth + 25);
+
+                // Animate second steel tumbler pouring
+                const steelCup = document.getElementById('meterSteelCup');
+                steelCup.classList.remove('hidden');
+                steelCup.classList.add('flex', 'meter-cup-anim');
+                setTimeout(() => {
+                    steelCup.classList.add('hidden');
+                    steelCup.classList.remove('flex', 'meter-cup-anim');
+                }, 600);
+
+                updateCounterVisuals();
+            });
+
+            // Reset Counter Button
+            document.getElementById('btnResetCounter').addEventListener('click', () => {
+                resetTeaCounter(true);
+                showCounterToast('കൗണ്ടർ വൃത്തിയാക്കി 🔄', 'text-stone-300');
+            });
+
+            // Celebration Toast & Confetti
+            function showCounterToast(message, colorClass = 'text-emerald-300', withConfetti = false) {
+                const layer = document.getElementById('celebrationLayer');
+                const toast = document.createElement('div');
+                toast.className = `toast-bubble px-4 py-1.5 rounded-full bg-black/90 border border-amber-500/45 text-xs sm:text-sm font-bold shadow-2xl font-malayalam ${colorClass}`;
+                toast.textContent = message;
+                layer.appendChild(toast);
+
+                if (withConfetti) {
+                    const colors = ['#f59e0b', '#10b981', '#fbbf24', '#38bdf8', '#f43f5e'];
+                    for (let i = 0; i < 24; i++) {
+                        const dot = document.createElement('span');
+                        dot.className = 'confetti-piece';
+                        dot.style.left = `${20 + Math.random() * 60}%`;
+                        dot.style.top = '15%';
+                        dot.style.backgroundColor = colors[i % colors.length];
+                        dot.style.animationDelay = `${Math.random() * 0.25}s`;
+                        layer.appendChild(dot);
+                        setTimeout(() => dot.remove(), 1400);
+                    }
+                }
+
+                setTimeout(() => toast.remove(), 2250);
+            }
+
+            // Serve Order Button
+            document.getElementById('btnServeOrder').addEventListener('click', () => {
+                const target = state.targetOrder;
+                const prep = state.prep;
+
+                if (!prep.tea) {
+                    playUiTone('warn');
+                    showCounterToast('ഗ്ലാസിൽ ചായ ഒഴിച്ചിട്ടില്ലല്ലോ! ☕', 'text-rose-400');
+                    return;
+                }
+                if (!prep.sugar) {
+                    playUiTone('warn');
+                    showCounterToast('മധുരം എത്ര വേണമെന്ന് തിരഞ്ഞെടുക്കൂ!', 'text-amber-300');
+                    return;
+                }
+
+                const teaOk = prep.tea === target.tea;
+                const sugarOk = prep.sugar === target.sugar;
+                const snackOk = prep.snack === target.snack;
+
+                if (teaOk && sugarOk && snackOk) {
+                    playUiTone('success');
+                    const baseTotal = ITEM_PRICES[target.tea] + ITEM_PRICES[target.snack];
+                    const tipBonus = prep.froth >= 75 ? 10 : 0;
+                    const earned = baseTotal + tipBonus;
+
+                    state.earnings += earned;
+                    state.orderNumber += 1;
+                    state.mood = 100;
+
+                    document.getElementById('earningsDisplay').textContent = `വരുമാനം: ₹${state.earnings}`;
+                    document.getElementById('moodProgressBar').style.width = '100%';
+                    document.getElementById('moodEmoji').textContent = '🤩';
+
+                    const msg = tipBonus > 0
+                        ? `അടിപൊളി! ${state.customerName}-ന് ചായ ഇഷ്ടപ്പെട്ടു! +₹${earned} (₹10 ടിപ്പ് സഹിതം!)`
+                        : `സൂപ്പർ! ${state.customerName}-ന് ചായ നൽകി! +₹${earned}`;
+
+                    showCounterToast(msg, 'text-emerald-300', true);
+
+                    // Natural 45-year-old Malayali Shopkeeper Voice Announcement
+                    const serveCallout = getShopkeeperServeCallout(state.customerName, target.tea, target.sugar, target.snack);
+                    speakShopkeeperMalayalam(serveCallout);
+
+                    resetTeaCounter(false);
+                    renderCustomerAvatar(state.orderNumber);
+                    syncCustomerCardUI();
+                } else {
+                    playUiTone('warn');
+                    state.mood = Math.max(30, state.mood - 20);
+                    document.getElementById('moodProgressBar').style.width = `${state.mood}%`;
+                    document.getElementById('moodEmoji').textContent = '😕';
+
+                    let hint = 'ഓർഡർ ഒന്ന് കൂടി പരിശോധിക്കൂ!';
+                    if (!teaOk) hint = `കസ്റ്റമർ ചോദിച്ചത് ${TEA_LABELS[target.tea]} ആണ്!`;
+                    else if (!sugarOk) hint = `മധുരം '${SUGAR_LABELS[target.sugar]}' ആക്കൂ!`;
+                    else if (!snackOk) hint = `കടി '${SNACK_LABELS[target.snack]}' തിരഞ്ഞെടുക്കൂ!`;
+
+                    showCounterToast(hint, 'text-rose-400', false);
+                }
+            });
+
+            // ---------------------------------------------------------
+            // G. INITIALIZE APPLICATION ON LOAD
+            // ---------------------------------------------------------
+            renderAmbientCards();
+            refreshModalUI();
+            renderCustomerAvatar(1);
+            syncCustomerCardUI();
+            updateCounterVisuals();
+        });
+    </script>
+</body>
+</html>
